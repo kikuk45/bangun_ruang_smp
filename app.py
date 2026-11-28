@@ -80,6 +80,53 @@ def get_wireframe_data(x, y, z):
         z_lines.extend([z[p1], z[p2], None])
     return x_lines, y_lines, z_lines
 
+# --- FUNGSI PERTANYAAN PEMANTIK REPRESENTASI MATEMATIS ---
+def tampilkan_pemantik_representasi(key_prefix, pemantik_visual, soal_cerita, kunci_jawaban, pembahasan_lengkap):
+    st.markdown("---")
+    st.markdown("### 🧠 Tantangan Representasi Matematis")
+    st.markdown(
+        """
+        <div class="smp-card" style="border-left: 6px solid #6f42c1;">
+            <h4 style="margin-top: 0; color: #6f42c1;">🎯 Tujuan: Translasi Visual ↔ Verbal ↔ Simbolik</h4>
+            <p style="margin-bottom: 0;">Gunakan visualisasi 3D dan kalkulator di atas untuk mengamati pola, lalu selesaikan tantangan berikut untuk melatih kemampuan representasi matematismu!</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    col_p1, col_p2 = st.columns([1, 1])
+
+    with col_p1:
+        st.info(f"**1. Pemantik Observasi Visual → Verbal:**\n\n{pemantik_visual}")
+        jawaban_observasi = st.text_area(
+            "Tuliskan hasil pengamatanmu dengan bahasamu sendiri:",
+            key=f"{key_prefix}_obs",
+            height=100,
+            placeholder="Contoh: Jika ukuran diperbesar, maka bentuk jaring-jaring dan perbandingan luasnya akan..."
+        )
+        if st.button("Simpan Catatan Pengamatan", key=f"{key_prefix}_btn_obs"):
+            if jawaban_observasi.strip():
+                st.success("✅ Catatan pengamatanmu tersimpan! Bandingkan dengan konsep pada pembahasan.")
+            else:
+                st.warning("⚠️ Tuliskan hasil pengamatanmu terlebih dahulu.")
+
+    with col_p2:
+        st.warning(f"**2. Tantangan Kontekstual (Verbal → Simbolik):**\n\n{soal_cerita}")
+        jawaban_angka = st.number_input(
+            "Masukkan jawaban akhir (angka saja, 2 desimal jika perlu):",
+            value=0.0,
+            step=0.1,
+            key=f"{key_prefix}_num"
+        )
+        if st.button("Periksa Jawaban & Lihat Representasi", key=f"{key_prefix}_btn_cek"):
+            if abs(jawaban_angka - kunci_jawaban) <= 0.1:
+                st.success(f"🎉 Tepat sekali! Jawabanmu ({jawaban_angka}) benar.")
+            else:
+                st.error(f"❌ Kurang tepat (Jawabanmu: {jawaban_angka}). Coba cek kembali pemodelan simboliknya di bawah ini:")
+            
+            with st.expander("📖 Pembahasan & Pemodelan Representasi", expanded=True):
+                st.markdown(pembahasan_lengkap)
+
 # --- BERANDA ---
 if pilihan_menu == "Beranda Analisis":
     col_text, col_img = st.columns([3, 2])
@@ -180,6 +227,18 @@ elif pilihan_menu == "Analisis Kubus":
         fig.update_layout(scene=dict(xaxis=dict(range=[-1, s+2]), yaxis=dict(range=[-1, s+2]), zaxis=dict(range=[-1, s+2])), margin=dict(l=0, r=0, b=0, t=0))
         st.plotly_chart(fig, use_container_width=True)
 
+    tampilkan_pemantik_representasi(
+        key_prefix="kubus",
+        pemantik_visual="Ubah nilai sisi kubus ($s$) dari 2 menjadi 4 pada input di atas. Amati model 3D dan perubahan hasilnya: bagaimana perbandingan pertambahan **Luas Permukaan** dengan pertambahan **Volume**? Jelaskan mengapa keduanya tidak naik dengan kelipatan yang sama!",
+        soal_cerita="Sebuah kotak kado berbentuk kubus tanpa tutup akan dilapisi kertas kado di seluruh bagian luarnya. Jika panjang rusuk kotak tersebut adalah **10 cm**, berapa **cm²** luas minimal kertas kado yang dibutuhkan?",
+        kunci_jawaban=500.0,
+        pembahasan_lengkap="""
+        * **Representasi Verbal:** Kubus tanpa tutup berarti hanya memiliki **5 sisi** berbentuk persegi (alas + 4 sisi tegak).
+        * **Representasi Simbolik:** $L_{tanpa\\_tutup} = 5 \\times s^2$
+        * **Penyelesaian:** $5 \\times 10^2 = 5 \\times 100 = \\mathbf{500\\text{ cm}^2}$
+        """
+    )
+
 # --- BALOK ---
 elif pilihan_menu == "Analisis Balok":
     st.title("🧱 Eksplorasi Balok")
@@ -225,6 +284,18 @@ elif pilihan_menu == "Analisis Balok":
         fig.add_trace(go.Scatter3d(x=xl, y=yl, z=zl, mode='lines', line=dict(color='#343a40', width=4)))
         fig.update_layout(scene=dict(xaxis=dict(range=[-1, pf+2]), yaxis=dict(range=[-1, lf+2]), zaxis=dict(range=[-1, tf+2])), margin=dict(l=0, r=0, b=0, t=0))
         st.plotly_chart(fig, use_container_width=True)
+
+    tampilkan_pemantik_representasi(
+        key_prefix="balok",
+        pemantik_visual="Putar model 3D balok di atas menggunakan kursor. Ada berapa pasang sisi yang memiliki luas sama persis? Tuliskan pasangan sisi tersebut menggunakan istilah **panjang ($p$)**, **lebar ($l$)**, dan **tinggi ($t$)**!",
+        soal_cerita="Sebuah akuarium berbentuk balok berukuran panjang **80 cm**, lebar **40 cm**, dan tinggi **50 cm**. Jika akuarium tersebut hanya diisi air sebanyak **$\\frac{3}{4}$ bagian**, berapa **liter** volume air di dalamnya? *(1 liter = 1.000 cm³)*",
+        kunci_jawaban=120.0,
+        pembahasan_lengkap="""
+        * **Representasi Verbal:** Air hanya mengisi $\\frac{3}{4}$ dari kapasitas penuh balok, dan satuan diubah dari $\\text{cm}^3$ ke liter.
+        * **Representasi Simbolik:** $V_{air} = \\frac{3}{4} \\times (p \\times l \\times t)$
+        * **Penyelesaian:** $\\frac{3}{4} \\times (80 \\times 40 \\times 50) = \\frac{3}{4} \\times 160.000 = 120.000\\text{ cm}^3 = \\mathbf{120\\text{ liter}}$
+        """
+    )
 
 # --- PRISMA SEGITIGA ---
 elif pilihan_menu == "Analisis Prisma Segitiga":
@@ -361,6 +432,18 @@ elif pilihan_menu == "Analisis Prisma Segitiga":
     )
     st.plotly_chart(fig_pris, use_container_width=True)
 
+    tampilkan_pemantik_representasi(
+        key_prefix="prisma",
+        pemantik_visual="Perhatikan orientasi model 3D prisma segitiga di atas yang posisinya rebah (horizontal). Banyak siswa keliru menganggap tinggi prisma adalah tinggi segitiga ($t_{alas}$). Bagaimana caramu membedakan mana yang merupakan **alas prisma** dan mana yang merupakan **tinggi prisma** pada gambar 3D tersebut?",
+        soal_cerita="Sebuah tenda pramuka berbentuk prisma segitiga memiliki alas segitiga siku-siku dengan panjang alas **3 m** dan tinggi segitiga **2 m**. Jika panjang tenda tersebut adalah **4 m**, berapa **m³** volume ruang di dalam tenda?",
+        kunci_jawaban=12.0,
+        pembahasan_lengkap="""
+        * **Representasi Visual → Simbolik:** Dua sisi segitiga yang kongruen dan sejajar (depan-belakang) berperan sebagai **alas prisma**, sedangkan panjang tenda berperan sebagai **tinggi prisma ($t_p$)**.
+        * **Rumus:** $V = (\\frac{1}{2} \\times a \\times t_{alas}) \\times t_p$
+        * **Penyelesaian:** $(\\frac{1}{2} \\times 3 \\times 2) \\times 4 = 3 \\times 4 = \\mathbf{12\\text{ m}^3}$
+        """
+    )
+
 # --- LIMAS SEGI EMPAT ---
 elif pilihan_menu == "Analisis Limas Segi Empat":
     st.title("📐 Eksplorasi Limas Segi Empat")
@@ -453,6 +536,18 @@ elif pilihan_menu == "Analisis Limas Segi Empat":
         height=500
     )
     st.plotly_chart(fig_limas, use_container_width=True)
+
+    tampilkan_pemantik_representasi(
+        key_prefix="limas",
+        pemantik_visual="Lihat bagian perhitungan **Tinggi Sisi Tegak ($t_s$)** pada panel solusi di atas. Mengapa untuk mencari luas permukaan limas kita harus menghitung $t_s$ terlebih dahulu dan tidak boleh langsung memakai tinggi limas ($t$)? Gambarkan/jelaskan segitiga siku-siku yang terbentuk di dalam limas!",
+        soal_cerita="Atap sebuah gazebo berbentuk limas segi empat beraturan dengan panjang sisi alas **6 m** dan tinggi limas **4 m**. Berapa **m²** luas permukaan atap (hanya bagian sisi tegaknya saja tanpa alas) yang harus ditutup genteng?",
+        kunci_jawaban=60.0,
+        pembahasan_lengkap="""
+        * **Representasi Visual (Teorema Pythagoras):** Tinggi limas ($t = 4$), setengah sisi alas ($\\frac{6}{2} = 3$), dan tinggi sisi tegak ($t_s$) membentuk segitiga siku-siku.
+        * **Representasi Simbolik:** $t_s = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5\\text{ m}$
+        * **Luas 4 Sisi Tegak:** $4 \\times (\\frac{1}{2} \\times 6 \\times 5) = 4 \\times 15 = \\mathbf{60\\text{ m}^2}$
+        """
+    )
     
 # --- TABUNG & KERUCUT ---
 elif pilihan_menu == "Analisis Tabung & Kerucut":
@@ -520,6 +615,18 @@ elif pilihan_menu == "Analisis Tabung & Kerucut":
                 margin=dict(l=0, r=0, b=0, t=0)
             )
             st.plotly_chart(fig_tab, use_container_width=True)
+
+        tampilkan_pemantik_representasi(
+            key_prefix="tabung",
+            pemantik_visual="Jika selimut tabung pada model 3D di atas dibentangkan menjadi bangun datar persegi panjang, sisi mana pada persegi panjang tersebut yang panjangnya sama dengan **keliling lingkaran alas**?",
+            soal_cerita="Sebuah kaleng susu berbentuk tabung memiliki jari-jari **7 cm** dan tinggi **10 cm**. Jika seluruh sisi lengkung (selimut) kaleng akan ditempeli label merek, berapa **cm²** luas kertas label yang dibutuhkan? *(Gunakan $\\pi = \\frac{22}{7}$)*",
+            kunci_jawaban=440.0,
+            pembahasan_lengkap="""
+            * **Representasi Verbal → Visual:** Label hanya menutupi selimut tabung (tanpa tutup dan alas), yang bentuknya adalah persegi panjang dengan panjang $2\\pi r$ dan lebar $t$.
+            * **Representasi Simbolik:** $L_{selimut} = 2 \\times \\pi \\times r \\times t$
+            * **Penyelesaian:** $2 \\times \\frac{22}{7} \\times 7 \\times 10 = 44 \\times 10 = \\mathbf{440\\text{ cm}^2}$
+            """
+        )
             
     else:
         col1, col2 = st.columns(2)
@@ -596,6 +703,18 @@ elif pilihan_menu == "Analisis Tabung & Kerucut":
             )
             st.plotly_chart(fig_ker, use_container_width=True)
 
+        tampilkan_pemantik_representasi(
+            key_prefix="kerucut",
+            pemantik_visual="Perhatikan garis putus-putus ungu ($t$ dan $r$) serta garis miring oranye ($s$) pada model 3D kerucut. Jika jari-jari ($r$) tetap namun tinggi ($t$) diperbesar dua kali lipat, apakah panjang garis pelukis ($s$) juga ikut menjadi dua kali lipat? Buktikan dengan mencoba angkanya!",
+            soal_cerita="Sebuah topi ulang tahun berbentuk kerucut tanpa alas memiliki jari-jari **7 cm** dan garis pelukis **25 cm**. Berapa **cm²** luas karton minimal untuk membuat topi tersebut? *(Gunakan $\\pi = \\frac{22}{7}$)*",
+            kunci_jawaban=550.0,
+            pembahasan_lengkap="""
+            * **Representasi Verbal:** Topi kerucut tidak memiliki alas lingkaran, sehingga yang dihitung hanya **luas selimut kerucut**.
+            * **Representasi Simbolik:** $L_{selimut} = \\pi \\times r \\times s$
+            * **Penyelesaian:** $\\frac{22}{7} \\times 7 \\times 25 = 22 \\times 25 = \\mathbf{550\\text{ cm}^2}$
+            """
+        )
+
 # --- BOLA ---
 elif pilihan_menu == "Analisis Bola":
     st.title("⚽ Eksplorasi Bola")
@@ -637,6 +756,18 @@ elif pilihan_menu == "Analisis Bola":
         fig = go.Figure(data=[go.Surface(x=x_b, y=y_b, z=z_b, colorscale='Blues')])
         fig.update_layout(scene=dict(xaxis=dict(range=[-10, 10]), yaxis=dict(range=[-10, 10]), zaxis=dict(range=[-10, 10])), margin=dict(l=0, r=0, b=0, t=0))
         st.plotly_chart(fig, use_container_width=True)
+
+    tampilkan_pemantik_representasi(
+        key_prefix="bola",
+        pemantik_visual="Amati rumus luas permukaan bola ($4\\pi r^2$). Jika kamu memiliki sebuah lingkaran yang jari-jarinya sama persis dengan jari-jari bola, berapa banyak lingkaran yang dibutuhkan untuk menutupi seluruh kulit bola tersebut?",
+        soal_cerita="Sebuah kubah masjid berbentuk **setengah bola pejal** memiliki jari-jari **7 m**. Jika bagian luar kubah akan dicat, berapa **m²** luas permukaan lengkung kubah yang dicat? *(Gunakan $\\pi = \\frac{22}{7}$)*",
+        kunci_jawaban=308.0,
+        pembahasan_lengkap="""
+        * **Representasi Verbal:** Hanya bagian luar setengah bola yang dicat (bagian alas bawah kubah tidak ikut dicat).
+        * **Representasi Simbolik:** $L_{\\frac{1}{2}bola} = \\frac{1}{2} \\times (4 \\times \\pi \\times r^2) = 2 \\times \\pi \\times r^2$
+        * **Penyelesaian:** $2 \\times \\frac{22}{7} \\times 7^2 = 2 \\times 22 \\times 7 = \\mathbf{308\\text{ m}^2}$
+        """
+    )
 
 # --- ANALISIS PERUBAHAN UKURAN ---
 elif pilihan_menu == "Analisis Perubahan Ukuran":
